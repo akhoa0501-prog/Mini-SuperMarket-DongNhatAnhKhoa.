@@ -139,7 +139,7 @@ public class CategoryForm : Form
 
     private async Task Add()
     {
-        var res = await ApiClient.Client.PostAsJsonAsync(
+        var res = await ApiClient.PostAsJsonAsync(
             "categories",
             new
             {
@@ -161,7 +161,7 @@ public class CategoryForm : Form
             return;
         }
 
-        var res = await ApiClient.Client.PutAsJsonAsync(
+        var res = await ApiClient.PutAsJsonAsync(
             $"categories/{key}",
             new
             {
@@ -191,7 +191,7 @@ public class CategoryForm : Form
             return;
         }
 
-        var res = await ApiClient.Client.DeleteAsync($"categories/{key}");
+        var res = await ApiClient.DeleteAsync($"categories/{key}");
 
         await Check(res);
         await LoadCategories();

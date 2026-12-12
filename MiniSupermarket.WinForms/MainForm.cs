@@ -4,7 +4,7 @@ public class MainForm : Form
 {
     public MainForm()
     {
-        Text = "Mini Supermarket - DongNhatAnhKhoa";
+        Text = $"Mini Supermarket - Quyền hiện tại: {SessionManager.CurrentRole}";
         StartPosition = FormStartPosition.CenterScreen;
         Width = 520; Height = 260;
         var title = new Label { Text = "QUẢN LÝ SIÊU THỊ MINI", Dock = DockStyle.Top, Height = 70, TextAlign = ContentAlignment.MiddleCenter, Font = new Font("Segoe UI", 18, FontStyle.Bold) };

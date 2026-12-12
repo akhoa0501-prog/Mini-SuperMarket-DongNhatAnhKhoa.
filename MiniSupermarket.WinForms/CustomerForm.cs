@@ -5,6 +5,8 @@ namespace MiniSupermarket.WinForms;
 
 public class CustomerForm : Form
 {
+    private readonly Button deleteButton;
+
     private readonly DataGridView grid = new()
     {
         Dock = DockStyle.Bottom,
@@ -66,10 +68,16 @@ public class CustomerForm : Form
         AddButton(buttons, "Tải lại", LoadCustomers);
         AddButton(buttons, "Thêm", Add);
         AddButton(buttons, "Cập nhật", UpdateCustomer);
-        AddButton(buttons, "Xóa", Delete);
+        deleteButton = AddButton(buttons, "Xóa", Delete);
         AddButton(buttons, "Tìm", Search);
 
         layout.Controls.Add(buttons, 1, 7);
+
+        if (SessionManager.CurrentRole != "Admin")
+        {
+            deleteButton.Enabled = false;
+            deleteButton.Text = "Xóa (Chỉ Admin)";
+        }
 
         Controls.Add(grid);
         Controls.Add(layout);
@@ -128,7 +136,7 @@ public class CustomerForm : Form
         p.Controls.Add(control, 1, row);
     }
 
-    private static void AddButton(
+    private static Button AddButton(
         FlowLayoutPanel p,
         string text,
         Func<Task> action)
@@ -153,6 +161,7 @@ public class CustomerForm : Form
         };
 
         p.Controls.Add(b);
+        return b;
     }
 
     private async Task LoadCustomers()
@@ -175,7 +184,7 @@ public class CustomerForm : Form
 
     private async Task Add()
     {
-        var res = await ApiClient.Client.PostAsJsonAsync(
+        var res = await ApiClient.PostAsJsonAsync(
             "customers",
             Payload()
         );
@@ -193,7 +202,7 @@ public class CustomerForm : Form
             return;
         }
 
-        var res = await ApiClient.Client.PutAsJsonAsync(
+        var res = await ApiClient.PutAsJsonAsync(
             $"customers/{key}",
             Payload()
         );
@@ -219,7 +228,7 @@ public class CustomerForm : Form
             return;
         }
 
-        var res = await ApiClient.Client.DeleteAsync(
+        var res = await ApiClient.DeleteAsync(
             $"customers/{key}"
         );
 

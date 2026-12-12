@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MiniSupermarket.API.Models;
 
@@ -5,6 +6,7 @@ namespace MiniSupermarket.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public class CategoriesController : ControllerBase
 {
     private static readonly List<Category> Items =
@@ -64,4 +66,20 @@ public class CategoriesController : ControllerBase
         Items.Remove(item);
         return NoContent();
     }
+
+    [HttpGet("admin-dashboard")]
+    [Authorize(Roles = "Admin")]
+    public IActionResult GetAdminDashboard()
+        => Ok(new
+        {
+            message = "Chào mừng Admin! Bạn có toàn quyền quản trị hệ thống siêu thị mini."
+        });
+
+    [HttpGet("staff-pos")]
+    [Authorize(Roles = "Admin,Cashier")]
+    public IActionResult GetStaffPos()
+        => Ok(new
+        {
+            message = "Màn hình POS Thu ngân sẵn sàng phục vụ bán hàng."
+        });
 }
