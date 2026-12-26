@@ -1,3 +1,7 @@
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using MiniSupermarket.API.Data;
+using MiniSupermarket.API.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
 using System.ComponentModel.DataAnnotations;
@@ -12,35 +16,25 @@ namespace MiniSupermarket.API.Controllers;
 public class AuthController : ControllerBase
 {
     private readonly IConfiguration _configuration;
+    private readonly AppDbContext _db;
 
-    public AuthController(IConfiguration configuration)
+    public AuthController(IConfiguration configuration, AppDbContext db)
     {
         _configuration = configuration;
+        _db = db;
     }
 
     [HttpPost("login")]
-    public IActionResult Login([FromBody] LoginRequestDto request)
+    public async Task<IActionResult> Login([FromBody] LoginRequestDto request)
     {
-        string role;
+        var user = await _db.Users.SingleOrDefaultAsync(x => x.Username == request.Username);
+        if (user is null || !user.IsActive ||
+            new PasswordHasher<User>().VerifyHashedPassword(user, user.PasswordHash, request.Password)
+                == PasswordVerificationResult.Failed)
+            return Unauthorized(new { success = false, message = "Sai tài khoản hoặc mật khẩu!" });
 
-        if (request.Username == "admin" && request.Password == "123456")
-        {
-            role = "Admin";
-        }
-        else if (request.Username == "cashier" && request.Password == "123456")
-        {
-            role = "Cashier";
-        }
-        else
-        {
-            return Unauthorized(new
-            {
-                success = false,
-                message = "Sai tài khoản hoặc mật khẩu!"
-            });
-        }
-
-        var token = GenerateJwtToken(request.Username, role);
+        var role = user.Role;
+        var token = GenerateJwtToken(user.Username, role);
 
         return Ok(new
         {

@@ -18,7 +18,7 @@ public sealed class FormLogin : Form
 
         var title = new Label
         {
-            Text = "MINI SUPERMARKET",
+            Text = "ĐẶC SẢN & ĐỒ ĂN VẶT",
             Dock = DockStyle.Top,
             Height = 60,
             TextAlign = ContentAlignment.MiddleCenter,

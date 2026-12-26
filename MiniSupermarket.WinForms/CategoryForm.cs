@@ -46,9 +46,12 @@ public class CategoryForm : Form
         var buttons = new FlowLayoutPanel { Dock = DockStyle.Fill };
 
         AddButton(buttons, "Tải lại", LoadCategories);
-        AddButton(buttons, "Thêm", Add);
-        AddButton(buttons, "Cập nhật", UpdateCategory);
-        AddButton(buttons, "Xóa", Delete);
+        if (SessionManager.CurrentRole == "Admin")
+        {
+            AddButton(buttons, "Thêm", Add);
+            AddButton(buttons, "Cập nhật", UpdateCategory);
+            AddButton(buttons, "Xóa", Delete);
+        }
         AddButton(buttons, "Tìm", Search);
 
         layout.Controls.Add(buttons, 1, 4);
