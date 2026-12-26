@@ -46,9 +46,12 @@ public class CategoryForm : Form
         var buttons = new FlowLayoutPanel { Dock = DockStyle.Fill };
 
         AddButton(buttons, "Tải lại", LoadCategories);
-        AddButton(buttons, "Thêm", Add);
-        AddButton(buttons, "Cập nhật", UpdateCategory);
-        AddButton(buttons, "Xóa", Delete);
+        if (SessionManager.CurrentRole == "Admin")
+        {
+            AddButton(buttons, "Thêm", Add);
+            AddButton(buttons, "Cập nhật", UpdateCategory);
+            AddButton(buttons, "Xóa", Delete);
+        }
         AddButton(buttons, "Tìm", Search);
 
         layout.Controls.Add(buttons, 1, 4);
@@ -139,7 +142,7 @@ public class CategoryForm : Form
 
     private async Task Add()
     {
-        var res = await ApiClient.Client.PostAsJsonAsync(
+        var res = await ApiClient.PostAsJsonAsync(
             "categories",
             new
             {
@@ -161,7 +164,7 @@ public class CategoryForm : Form
             return;
         }
 
-        var res = await ApiClient.Client.PutAsJsonAsync(
+        var res = await ApiClient.PutAsJsonAsync(
             $"categories/{key}",
             new
             {
@@ -191,7 +194,7 @@ public class CategoryForm : Form
             return;
         }
 
-        var res = await ApiClient.Client.DeleteAsync($"categories/{key}");
+        var res = await ApiClient.DeleteAsync($"categories/{key}");
 
         await Check(res);
         await LoadCategories();
